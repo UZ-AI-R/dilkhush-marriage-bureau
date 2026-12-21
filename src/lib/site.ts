@@ -1,7 +1,7 @@
 // Central source of truth for all brand details, fees, services and copy.
 // Edit values here and every page updates automatically.
 
-const rawUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const rawUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dilkhush-marriage-bureau-asy2.netlify.app";
 
 export const site = {
   name: "DILKHUSH Marriage Bureau",
