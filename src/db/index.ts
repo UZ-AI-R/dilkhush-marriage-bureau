@@ -1,24 +1,15 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { getDatabase } from "@netlify/database";
+import { drizzle } from "drizzle-orm/netlify-db";
+import * as schema from "../../db/schema";
 
-const databaseUrl = process.env.DATABASE_URL;
+export { registrations } from "../../db/schema";
 
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL is required");
+function createDb() {
+  return drizzle({ client: getDatabase(), schema });
 }
 
-const globalForDb = globalThis as typeof globalThis & {
-  __arenaNextJsPostgresqlPool?: Pool;
-};
+let database: ReturnType<typeof createDb> | undefined;
 
-export const pool =
-  globalForDb.__arenaNextJsPostgresqlPool ??
-  new Pool({
-    connectionString: databaseUrl,
-  });
-
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.__arenaNextJsPostgresqlPool = pool;
+export function getDb() {
+  return (database ??= createDb());
 }
-
-export const db = drizzle(pool);

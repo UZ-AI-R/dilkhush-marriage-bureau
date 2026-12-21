@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { db } from "@/db";
-import { registrations } from "@/db/schema";
+import { DrizzleQueryError } from "drizzle-orm";
+import { getDb, registrations } from "@/db";
 import { validateRegistration } from "@/lib/registration";
 
 export const dynamic = "force-dynamic";
@@ -35,21 +35,23 @@ export async function POST(request: Request) {
   const data = result.data;
 
   try {
+    const db = getDb();
     let reference = makeReference();
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         await db.insert(registrations).values({ ...data, reference });
         break;
       } catch (error) {
-        const code = (error as { code?: string }).code;
+        const cause = error instanceof DrizzleQueryError ? error.cause : error;
+        const code = (cause as { code?: string } | undefined)?.code;
         if (code !== "23505" || attempt === 2) throw error;
         reference = makeReference();
       }
     }
 
     return Response.json({ ok: true, reference }, { status: 201 });
-  } catch (error) {
-    console.error("Registration insert failed", error);
+  } catch {
+    console.error("Registration insert failed");
     return Response.json(
       {
         ok: false,
